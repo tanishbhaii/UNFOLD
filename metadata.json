@@ -1,0 +1,6 @@
+{
+  "name": "UNFOLD - Life Progress",
+  "description": "Student Personal Progress Ecosystem with 3D multi-horizon progress visualization, Life Capture AI Planning Inbox, Study & Life modes, XP & milestones, habits, focus tools, and privacy-first attention management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

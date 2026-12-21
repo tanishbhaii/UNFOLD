@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">UNFOLD - Life Progress</string>
+    <string name="brand_short">UNFOLD</string>
+    <string name="notification_listener_label">UNFOLD Attention Companion</string>
+    <string name="life_capture_title">LIFE CAPTURE</string>
+    <string name="life_capture_subtitle">Your AI Planning Inbox</string>
+    <string name="life_capture_placeholder">Tell me anything about your day, plans, ideas or goals…</string>
+    <string name="life_capture_helper">Write freely. I\'ll organize everything for you.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="channel_sound_name">UNFOLD Sound Reminders</string>
+    <string name="channel_sound_vibrate_name">UNFOLD Sound &amp; Vibration</string>
+    <string name="channel_normal_name">UNFOLD Normal Notifications</string>
+    <string name="channel_silent_name">UNFOLD Silent Reminders</string>
+</resources>

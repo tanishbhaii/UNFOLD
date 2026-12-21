@@ -1,0 +1,412 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] == null || data[key] is bool;
+    }
+
+    function isOptInt(data, key, minVal, maxVal) {
+      return !(key in data) || data[key] == null || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isOptNum(data, key, minVal, maxVal) {
+      return !(key in data) || data[key] == null || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.workspaceMode in ['STUDY', 'LIFE'] &&
+        data.themeMode in ['DARK', 'LIGHT', 'SYSTEM'] &&
+        isOptStr(data, 'academicYear', 60) &&
+        isOptStr(data, 'courseOrGrade', 100) &&
+        isOptStr(data, 'institution', 140) &&
+        isOptStr(data, 'accentPreset', 40) &&
+        isOptBool(data, 'reducedMotion') &&
+        isOptBool(data, 'aiContextAllowed') &&
+        isOptStr(data, 'preferredLanguage', 30) &&
+        isOptNum(data, 'availableHoursPerDay', 0, 24) &&
+        isOptInt(data, 'workStartHour', 0, 23) &&
+        isOptInt(data, 'workEndHour', 1, 24) &&
+        isOptInt(data, 'breakMinutes', 0, 120) &&
+        isOptInt(data, 'quietStartHour', 0, 23) &&
+        isOptInt(data, 'quietEndHour', 0, 23) &&
+        isOptStr(data, 'defaultReminderMode', 40) &&
+        isOptStr(data, 'restDays', 60) &&
+        isOptStr(data, 'dashboardWidgets', 1000) &&
+        isOptBool(data, 'onboardingCompleted') &&
+        isOptInt(data, 'totalXp', 0, 10000000) &&
+        isOptInt(data, 'currentLevel', 1, 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGoal(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        isOptStr(data, 'description', 2000) &&
+        isOptStr(data, 'category', 60) &&
+        data.area in ['STUDY', 'LIFE'] &&
+        data.horizon in ['YEARLY', 'MONTHLY', 'WEEKLY', 'DAILY', 'LONG_TERM'] &&
+        data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+        data.status in ['ACTIVE', 'COMPLETED', 'PAUSED', 'ARCHIVED'] &&
+        isOptStr(data, 'targetDate', 30) &&
+        isOptStr(data, 'subjectId', 128) &&
+        isOptStr(data, 'reflection', 2000) &&
+        isOptInt(data, 'xpReward', 0, 1000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMilestone(data, userId) {
+      return data.userId == userId &&
+        data.goalId is string && data.goalId.size() >= 1 && data.goalId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        isOptStr(data, 'description', 1500) &&
+        isOptStr(data, 'targetDate', 30) &&
+        data.weight is int && data.weight >= 1 && data.weight <= 10 &&
+        data.xpReward is int && data.xpReward >= 0 && data.xpReward <= 500 &&
+        data.completed is bool &&
+        isOptStr(data, 'completedDate', 30) &&
+        isOptInt(data, 'orderIndex', 0, 1000) &&
+        isOptStr(data, 'notes', 1500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTask(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 220 &&
+        isOptStr(data, 'description', 2000) &&
+        data.area in ['STUDY', 'LIFE'] &&
+        isOptStr(data, 'category', 60) &&
+        data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+        isOptStr(data, 'dueDate', 30) &&
+        isOptStr(data, 'startTime', 20) &&
+        isOptInt(data, 'durationMinutes', 0, 1440) &&
+        isOptBool(data, 'durationEstimated') &&
+        data.completed is bool &&
+        isOptStr(data, 'completedDate', 30) &&
+        isOptStr(data, 'recurrence', 40) &&
+        isOptStr(data, 'goalId', 128) &&
+        isOptStr(data, 'milestoneId', 128) &&
+        isOptStr(data, 'subjectId', 128) &&
+        isOptStr(data, 'chapterId', 128) &&
+        isOptStr(data, 'subtasksJson', 4000) &&
+        isOptStr(data, 'reminderMode', 40) &&
+        isOptStr(data, 'reminderTime', 30) &&
+        isOptInt(data, 'reminderAdvanceMinutes', 0, 1440) &&
+        isOptInt(data, 'snoozeMinutes', 1, 180) &&
+        isOptStr(data, 'sourceCaptureId', 128) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubject(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isOptStr(data, 'code', 40) &&
+        isOptStr(data, 'colorKey', 40) &&
+        isOptInt(data, 'targetChapters', 0, 500) &&
+        isOptStr(data, 'notes', 2000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChapter(data, userId) {
+      return data.userId == userId &&
+        data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.status in ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'NEEDS_REVISION'] &&
+        data.confidence is int && data.confidence >= 0 && data.confidence <= 5 &&
+        data.revisionCount is int && data.revisionCount >= 0 && data.revisionCount <= 1000 &&
+        isOptStr(data, 'lastRevisedDate', 30) &&
+        isOptStr(data, 'nextRevisionDate', 30) &&
+        isOptStr(data, 'notes', 2500) &&
+        isOptInt(data, 'orderIndex', 0, 1000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidExam(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.examDate is string && data.examDate.size() >= 1 && data.examDate.size() <= 30 &&
+        isOptStr(data, 'subjectIdsCsv', 1000) &&
+        isOptStr(data, 'syllabusNotes', 2500) &&
+        isOptInt(data, 'readinessPercent', 0, 100) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabit(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        isOptStr(data, 'category', 60) &&
+        data.recurrence is string && data.recurrence.size() >= 1 && data.recurrence.size() <= 40 &&
+        data.targetPerWeek is int && data.targetPerWeek >= 1 && data.targetPerWeek <= 7 &&
+        isOptStr(data, 'routineId', 128) &&
+        isOptStr(data, 'reminderMode', 40) &&
+        isOptStr(data, 'reminderTime', 30) &&
+        isOptInt(data, 'streakCount', 0, 10000) &&
+        isOptStr(data, 'completedDatesCsv', 8000) &&
+        isOptBool(data, 'archived') &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoutine(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        isOptStr(data, 'timeOfDay', 40) &&
+        data.stepsJson is string && data.stepsJson.size() <= 6000 &&
+        isOptStr(data, 'reminderTime', 30) &&
+        isOptStr(data, 'lastCompletedDate', 30) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSession(data, userId) {
+      return data.userId == userId &&
+        data.mode in ['POMODORO', 'COUNTDOWN', 'STOPWATCH', 'STUDY'] &&
+        isOptStr(data, 'title', 200) &&
+        data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 1440 &&
+        data.sessionDate is string && data.sessionDate.size() >= 1 && data.sessionDate.size() <= 30 &&
+        isOptStr(data, 'taskId', 128) &&
+        isOptStr(data, 'subjectId', 128) &&
+        isOptStr(data, 'chapterId', 128) &&
+        isOptInt(data, 'confidenceRating', 0, 5) &&
+        isOptStr(data, 'notes', 1500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.content is string && data.content.size() <= 12000 &&
+        data.noteType in ['QUICK', 'STUDY', 'JOURNAL', 'REFLECTION', 'IDEA', 'CHECKLIST'] &&
+        data.pinned is bool &&
+        isOptStr(data, 'noteDate', 30) &&
+        isOptStr(data, 'goalId', 128) &&
+        isOptStr(data, 'subjectId', 128) &&
+        isOptStr(data, 'taskId', 128) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCalendarEvent(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        isOptStr(data, 'description', 1500) &&
+        data.eventDate is string && data.eventDate.size() >= 1 && data.eventDate.size() <= 30 &&
+        data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 20 &&
+        data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 1440 &&
+        data.area in ['STUDY', 'LIFE'] &&
+        isOptStr(data, 'recurrence', 40) &&
+        isOptStr(data, 'reminderMode', 40) &&
+        isOptInt(data, 'reminderAdvanceMinutes', 0, 1440) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidXpTx(data, userId) {
+      return data.userId == userId &&
+        data.eventKey is string && data.eventKey.size() >= 1 && data.eventKey.size() <= 160 &&
+        data.sourceType is string && data.sourceType.size() >= 1 && data.sourceType.size() <= 60 &&
+        data.sourceTitle is string && data.sourceTitle.size() >= 1 && data.sourceTitle.size() <= 200 &&
+        data.amount is int && data.amount >= 1 && data.amount <= 500 &&
+        data.awardedDate is string && data.awardedDate.size() >= 1 && data.awardedDate.size() <= 30 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserBadge(data, userId) {
+      return data.userId == userId &&
+        data.badgeKey is string && data.badgeKey.size() >= 1 && data.badgeKey.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.unlockedDate is string && data.unlockedDate.size() >= 1 && data.unlockedDate.size() <= 30 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.userId == userId &&
+        data.role in ['USER', 'MODEL'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 16000 &&
+        isOptStr(data, 'source', 60) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // User root profile & preferences
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'workspaceMode', 'themeMode', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(goalId) && isValidGoal(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(goalId) && isValidGoal(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      match /milestones/{milestoneId} {
+        allow get: if isOwner(userId) && isValidId(milestoneId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(milestoneId) && isValidMilestone(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(milestoneId) && isValidMilestone(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(milestoneId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /subjects/{subjectId} {
+        allow get: if isOwner(userId) && isValidId(subjectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(subjectId) && isValidSubject(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(subjectId) && isValidSubject(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(subjectId);
+      }
+
+      match /chapters/{chapterId} {
+        allow get: if isOwner(userId) && isValidId(chapterId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chapterId) && isValidChapter(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(chapterId) && isValidChapter(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(chapterId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(examId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(examId) && isValidExam(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(examId) && isValidExam(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(examId);
+      }
+
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(habitId) && isValidHabit(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(habitId) && isValidHabit(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      match /routines/{routineId} {
+        allow get: if isOwner(userId) && isValidId(routineId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(routineId) && isValidRoutine(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(routineId) && isValidRoutine(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(routineId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) && isValidSession(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(sessionId) && isValidSession(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId) && isValidNote(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(noteId) && isValidNote(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /calendarEvents/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(eventId) && isValidCalendarEvent(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(eventId) && isValidCalendarEvent(incoming(), userId) &&
+          incoming().userId == existing().userId && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      // Immutable idempotent XP ledger (prevents tampering or duplicate modification)
+      match /xpTransactions/{txId} {
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(txId) && isValidXpTx(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      // Earned badges (immutable once awarded; deletable only during explicit account deletion)
+      match /userBadges/{badgeId} {
+        allow get: if isOwner(userId) && isValidId(badgeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(badgeId) && isValidUserBadge(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(badgeId);
+      }
+
+      // Deletable AI Copilot conversation history
+      match /aiConversations/{msgId} {
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(msgId) && isValidAiMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+    }
+  }
+}

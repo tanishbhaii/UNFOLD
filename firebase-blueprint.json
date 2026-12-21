@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, academic context, and personalization preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "courseOrGrade": { "type": "string" },
+        "institution": { "type": "string" },
+        "workspaceMode": { "type": "string", "enum": ["STUDY", "LIFE"] },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "accentPreset": { "type": "string" },
+        "reducedMotion": { "type": "boolean" },
+        "aiContextAllowed": { "type": "boolean" },
+        "preferredLanguage": { "type": "string" },
+        "availableHoursPerDay": { "type": "number" },
+        "workStartHour": { "type": "integer" },
+        "workEndHour": { "type": "integer" },
+        "breakMinutes": { "type": "integer" },
+        "quietStartHour": { "type": "integer" },
+        "quietEndHour": { "type": "integer" },
+        "defaultReminderMode": { "type": "string" },
+        "restDays": { "type": "string" },
+        "dashboardWidgets": { "type": "string" },
+        "onboardingCompleted": { "type": "boolean" },
+        "totalXp": { "type": "integer" },
+        "currentLevel": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "workspaceMode", "themeMode", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Multi-horizon academic or personal goal connected to milestones and tasks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "area": { "type": "string", "enum": ["STUDY", "LIFE"] },
+        "horizon": { "type": "string", "enum": ["YEARLY", "MONTHLY", "WEEKLY", "DAILY", "LONG_TERM"] },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "PAUSED", "ARCHIVED"] },
+        "targetDate": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "reflection": { "type": "string" },
+        "xpReward": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "area", "horizon", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Weighted milestone node inside a goal journey.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "goalId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "weight": { "type": "integer" },
+        "xpReward": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "completedDate": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "goalId", "title", "weight", "xpReward", "completed", "createdAt", "updatedAt"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "Unified Study/Life task, assignment, or scheduled time-block action.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "area": { "type": "string", "enum": ["STUDY", "LIFE"] },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "dueDate": { "type": "string" },
+        "startTime": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "durationEstimated": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "completedDate": { "type": "string" },
+        "recurrence": { "type": "string" },
+        "goalId": { "type": "string" },
+        "milestoneId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "subtasksJson": { "type": "string" },
+        "reminderMode": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "reminderAdvanceMinutes": { "type": "integer" },
+        "snoozeMinutes": { "type": "integer" },
+        "sourceCaptureId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "area", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject in Study Mode.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "colorKey": { "type": "string" },
+        "targetChapters": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Chapter/topic inside a subject with honest confidence and spaced-revision tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVISION"] },
+        "confidence": { "type": "integer" },
+        "revisionCount": { "type": "integer" },
+        "lastRevisedDate": { "type": "string" },
+        "nextRevisionDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "title", "status", "confidence", "revisionCount", "createdAt", "updatedAt"]
+    },
+    "Examination": {
+      "title": "Examination",
+      "description": "Upcoming exam or academic deadline with countdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "examDate": { "type": "string" },
+        "subjectIdsCsv": { "type": "string" },
+        "syllabusNotes": { "type": "string" },
+        "readinessPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "examDate", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Recurring healthy habit with rest-day tolerance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "recurrence": { "type": "string" },
+        "targetPerWeek": { "type": "integer" },
+        "routineId": { "type": "string" },
+        "reminderMode": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "streakCount": { "type": "integer" },
+        "completedDatesCsv": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "recurrence", "targetPerWeek", "createdAt", "updatedAt"]
+    },
+    "Routine": {
+      "title": "Routine",
+      "description": "Grouped step-by-step daily routine (e.g., Morning Routine).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "timeOfDay": { "type": "string" },
+        "stepsJson": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "lastCompletedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "stepsJson", "createdAt", "updatedAt"]
+    },
+    "SessionRecord": {
+      "title": "SessionRecord",
+      "description": "Recorded Study or Focus session linked to optional task/subject/chapter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["POMODORO", "COUNTDOWN", "STOPWATCH", "STUDY"] },
+        "title": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "sessionDate": { "type": "string" },
+        "taskId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "chapterId": { "type": "string" },
+        "confidenceRating": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "durationMinutes", "sessionDate", "createdAt", "updatedAt"]
+    },
+    "NoteItem": {
+      "title": "NoteItem",
+      "description": "Personal note, study note, daily journal, reflection, or future idea.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "noteType": { "type": "string", "enum": ["QUICK", "STUDY", "JOURNAL", "REFLECTION", "IDEA", "CHECKLIST"] },
+        "pinned": { "type": "boolean" },
+        "noteDate": { "type": "string" },
+        "goalId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "noteType", "pinned", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Calendar event or recurring timetable block.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "eventDate": { "type": "string" },
+        "startTime": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "area": { "type": "string", "enum": ["STUDY", "LIFE"] },
+        "recurrence": { "type": "string" },
+        "reminderMode": { "type": "string" },
+        "reminderAdvanceMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "eventDate", "startTime", "durationMinutes", "area", "createdAt", "updatedAt"]
+    },
+    "XpTransaction": {
+      "title": "XpTransaction",
+      "description": "Idempotent immutable XP award ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventKey": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "sourceTitle": { "type": "string" },
+        "amount": { "type": "integer" },
+        "awardedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventKey", "sourceType", "sourceTitle", "amount", "awardedDate", "createdAt"]
+    },
+    "UserBadge": {
+      "title": "UserBadge",
+      "description": "Unlocked achievement badge record (never deleted on missed days).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "badgeKey": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "unlockedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "badgeKey", "title", "category", "unlockedDate", "createdAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Saved AI Copilot conversation turn (user-deletable).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "text": { "type": "string" },
+        "source": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "User profile and preferences document owned strictly by userId."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "Goal" },
+      "description": "User-owned multi-horizon goals."
+    },
+    "/users/{userId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "Milestone" },
+      "description": "Weighted milestones linked to user goals."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "TaskItem" },
+      "description": "Unified Study and Life tasks."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "Subject" },
+      "description": "Academic subjects."
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "Chapter" },
+      "description": "Chapters/topics inside academic subjects."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "Examination" },
+      "description": "Examinations and deadlines."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "Habit" },
+      "description": "Personal habits and consistency tracking."
+    },
+    "/users/{userId}/routines/{routineId}": {
+      "schema": { "$ref": "Routine" },
+      "description": "Grouped daily routines."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "SessionRecord" },
+      "description": "Study and focus sessions."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "NoteItem" },
+      "description": "Notes, daily journals, reflections, and future ideas."
+    },
+    "/users/{userId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "CalendarEvent" },
+      "description": "Calendar events and timetable blocks."
+    },
+    "/users/{userId}/xpTransactions/{txId}": {
+      "schema": { "$ref": "XpTransaction" },
+      "description": "Idempotent immutable XP transaction ledger."
+    },
+    "/users/{userId}/userBadges/{badgeId}": {
+      "schema": { "$ref": "UserBadge" },
+      "description": "Unlocked badges."
+    },
+    "/users/{userId}/aiConversations/{msgId}": {
+      "schema": { "$ref": "AiMessage" },
+      "description": "Deletable AI Copilot chat history."
+    }
+  }
+}
